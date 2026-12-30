@@ -123,7 +123,7 @@ function confetti(x,y){for(let i=0;i<26;i++)bits.push({x,y,vx:(Math.random()-.5)
 const set=s=>{st=s;B.dataset.s=s};
 const top=()=>tower[tower.length-1],baseY=()=>H*.8,yOf=i=>baseY()-(i+1)*T+cam;
 
-function size(){const r=Math.min(devicePixelRatio||1,2.5),w=innerWidth,h=innerHeight;S=Math.min(w/360,h/600)*r;cv.width=w*r;cv.height=h*r;W=cv.width/S;H=cv.height/S;topY=Math.max(H*.2,$('coins').getBoundingClientRect().bottom*r/S+(pal>=0?52:30))}
+let noSize=0;function size(){const r=Math.min(devicePixelRatio||1,2.5),w=innerWidth||360,h=innerHeight||640;noSize=!innerWidth||!innerHeight;S=Math.min(w/360,h/600)*r;cv.width=w*r;cv.height=h*r;W=cv.width/S;H=cv.height/S;topY=Math.max(H*.2,$('coins').getBoundingClientRect().bottom*r/S+(pal>=0?52:30))}
 // Tower x positions are offsets from the screen centre, so they survive a resize.
 function spawn(){const n=tower.length;mood=0;loot=!boss&&!fever&&n>2&&Math.random()<.5?{x:top().x+(Math.random()-.5)*150,h:.42+Math.random()*.1}:null;mv={x:camX,w:Math.min(W0,Math.max(54,W0-(n-1+off()*.45)*1.8)+extra),c:n%COL.length,ph:n%2?-Math.PI/2:Math.PI/2,y:topY,vy:0,fall:false,near:99,t:0,k:'',wind:0};since++;if(n===5||(n>5&&since>4&&Math.random()<.4)){since=0;mv.k=n===5?'rocket':['rocket','magnet','gold'][Math.floor(Math.random()*3)]}if(perk()==='wide')mv.w+=14;const rk=mode==='today'?today()[0]:'';mv.rk=tw?tw.k:rk;if(mv.rk==='giant'&&!fever)mv.w*=1.45;if(mv.rk==='animals')mv.a=Math.floor(Math.random()*ANI.length);if(mv.rk==='food'){mv.s=BURGER[tw?tw.i:(n-1)%6];mv.w=Math.max(mv.w,96)}if(n===1&&perk()==='rocket')mv.k='rocket';if(mode==='duo')mv.k='',mv.duo=turn;hearts();if(zone===2)mv.wind=(Math.random()<.5?-1:1)*(40+Math.random()*50)}
 function reset(){tower=[{x:0,w:W0,c:0}];crows=[];bits=[];pops=[];cam=0;camX=0;extra=0;zone=mode==='levels'?lz():0;boost=0;since=0;banner=null;meter=0;fever=0;boss=null;bossAt=mode==='levels'?(lv%5===0?6:9999):mode==='duo'?9999:18;tw=null;party=null;twBag=[];twAt=mode==='levels'?(lv>1&&lv%5?4:9999):mode==='today'?({mix:3,pop:3}[today()[0]]||9999):5;lives=[maxL(),maxL()];turn=0;rings=[];trail=[];punch=0;flash=0;got=0;slow=0;run={floors:0,perfect:0,coins:0,close:0,edge:0,streak:0,fever:0,boss:0};score=0;streak=0;used=false;wait=.6;newBest=false;spawn();hud();showMission()}
@@ -325,7 +325,7 @@ function draw(){
   if(flash){g.fillStyle=`rgba(255,236,190,${flash*.55})`;g.fillRect(-20,-20,W+40,H+40)}
   if(banner&&st==='play'){g.globalAlpha=Math.min(1,banner.l*2,9);const z=banner.t||ZONES[banner.z],y=H*.36;box('#3a1220',0,y-38,W,82);g.fillStyle='#ffc247';g.font='800 36px "Baloo 2",sans-serif';g.fillText(z[1],W/2,y+4);g.fillStyle='#fff3dc';g.font='600 18px "Baloo 2",sans-serif';g.fillText(z[2],W/2,y+30);g.globalAlpha=1}
 }
-let prev=0;function frame(n){let d=Math.min(.05,(n-prev)/1000||0);prev=n;if(slow>0){slow-=d;d*=.3}if(st!=='pause')while(d>0){step(Math.min(d,1/120));d-=1/120}draw();requestAnimationFrame(frame)}
+let prev=0;function frame(n){requestAnimationFrame(frame);if(noSize)size();let d=Math.min(.05,(n-prev)/1000||0);prev=n;if(slow>0){slow-=d;d*=.3}if(st!=='pause')while(d>0){step(Math.min(d,1/120));d-=1/120}draw()}
 
 const pause=()=>{if(st==='play')set('pause')};
 cv.addEventListener('pointerdown',e=>{if(e.button)return;audio();drop(e)});
